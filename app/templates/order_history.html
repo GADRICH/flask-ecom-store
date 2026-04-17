@@ -1,0 +1,82 @@
+{% extends "base.html" %} {% block title %}Order History - E-Commerce Store{%
+endblock %} {% block content %}
+<div class="container">
+  <h1 class="mb-4"><i class="fas fa-history"></i> My Orders</h1>
+
+  {% if orders %}
+  <div class="row">
+    {% for order in orders %}
+    <div class="col-12 mb-4">
+      <div class="card shadow-sm">
+        <div
+          class="card-header {% if order.status == 'pending' %}bg-warning{% elif order.status == 'delivered' %}bg-success{% else %}bg-info{% endif %} text-white"
+        >
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <strong>Order #{{ order.order_number }}</strong>
+            </div>
+            <div>
+              <span class="badge bg-light text-dark"
+                >{{ order.status|upper }}</span
+              >
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-8">
+              <h6>Items:</h6>
+              {% for item in order.items %}
+              <div class="d-flex justify-content-between mb-2">
+                <span>{{ item.product.name }} x {{ item.quantity }}</span>
+                <span>${{ "%.2f"|format(item.get_subtotal()) }}</span>
+              </div>
+              {% endfor %}
+            </div>
+            <div class="col-md-4">
+              <div class="alert alert-info">
+                <strong>Shipping Address:</strong><br />
+                {{ order.shipping_address }}<br />
+                {{ order.shipping_city }}, {{ order.shipping_postal_code }}<br />
+                {{ order.shipping_country }}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <small class="text-muted"
+                >Ordered on: {{ order.created_at.strftime('%B %d, %Y at %I:%M
+                %p') }}</small
+              >
+            </div>
+            <div>
+              <strong>Total: ₦{{ "%.2f"|format(order.total_amount) }}</strong>
+              <a
+                href="{{ url_for('orders.order_confirmation', order_id=order.id) }}"
+                class="btn btn-sm btn-primary ms-3"
+              >
+                View Details
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="alert alert-info text-center">
+    <i class="fas fa-shopping-bag fa-3x mb-3"></i>
+    <h4>No orders yet!</h4>
+    <p>
+      You haven't placed any orders. Start shopping to see your orders here.
+    </p>
+    <a href="{{ url_for('products.list_products') }}" class="btn btn-primary">
+      <i class="fas fa-shopping-bag"></i> Start Shopping
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

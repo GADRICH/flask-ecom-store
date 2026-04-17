@@ -1,0 +1,78 @@
+{% extends "base.html" %} {% block title %}Order Confirmation - E-Commerce
+Store{% endblock %} {% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow-lg border-success">
+        <div class="card-header bg-success text-white text-center">
+          <i class="fas fa-check-circle fa-3x"></i>
+          <h2 class="mt-2">Order Confirmed!</h2>
+          <p>Thank you for your purchase!</p>
+        </div>
+        <div class="card-body">
+          <div class="alert alert-info">
+            <strong>Order Number:</strong> {{ order.order_number }}<br />
+            <strong>Order Date:</strong> {{ order.created_at.strftime('%B %d, %Y
+            at %I:%M %p') }}<br />
+            <strong>Order Status:</strong>
+            <span class="badge bg-warning">{{ order.status|upper }}</span>
+          </div>
+
+          <h4>Order Summary</h4>
+          <div class="table-responsive">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Quantity</th>
+                  <th>Price</th>
+                  <th>Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in order.items %}
+                <tr>
+                  <td>{{ item.product.name }}</td>
+                  <td>{{ item.quantity }}</td>
+                  <td>₦{{ "%.2f"|format(item.price_at_time) }}</td>
+                  <td>₦{{ "%.2f"|format(item.get_subtotal()) }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th colspan="3" class="text-end">Total:</th>
+                  <th>₦{{ "%.2f"|format(order.total_amount) }}</th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <h4>Shipping Information</h4>
+          <div class="alert alert-secondary">
+            {{ order.shipping_address }}<br />
+            {{ order.shipping_city }}, {{ order.shipping_postal_code }}<br />
+            {{ order.shipping_country }}
+          </div>
+
+          <div class="alert alert-success text-center">
+            <i class="fas fa-envelope"></i> A confirmation email has been sent
+            to your registered email address.
+          </div>
+        </div>
+        <div class="card-footer text-center">
+          <a
+            href="{{ url_for('products.list_products') }}"
+            class="btn btn-primary"
+          >
+            <i class="fas fa-shopping-bag"></i> Continue Shopping
+          </a>
+          <a href="{{ url_for('orders.order_history') }}" class="btn btn-info">
+            <i class="fas fa-history"></i> View All Orders
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
